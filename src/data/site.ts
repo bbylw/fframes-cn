@@ -1,13 +1,13 @@
 /**
  * Every string on the page lives here so the copy can be audited in one place.
- * Facts come from the fframes README; nothing is invented.
+ * Facts come from the fframes README at 1.5.0; nothing is invented.
  */
 
 export const site = {
   name: 'fframes',
   title: 'fframes 用 Rust 和 SVG 写视频，在 GPU 上渲染',
   description:
-    'fframes 是一个真正够快的视频氛围编程框架。用 Rust 写每一帧，用 SVG 描述画面，Skia 与 ffmpeg 在 GPU 上完成渲染。',
+    'fframes 是一个真正够快的视频氛围编程框架。用 Rust 写每一帧，用 SVG 描述画面，Skia 与 ffmpeg 在 GPU 上完成渲染，再用原生窗口逐帧审阅。',
   lang: 'zh-CN',
   repo: 'https://github.com/dmtrKovalenko/fframes',
   docs: 'https://docs.rs/fframes',
@@ -20,6 +20,7 @@ export const site = {
 
 export const nav = [
   { label: '工作流', href: '#agent' },
+  { label: '预览', href: '#preview' },
   { label: '命令', href: '#commands' },
   { label: '速度', href: '#speed' },
   { label: '代码', href: '#code' },
@@ -30,7 +31,7 @@ export const nav = [
 
 /** Real values, read from the shields.io endpoints for this crate. */
 export const releaseFacts = [
-  { label: 'crates.io', value: 'v1.1.1-rc.0', href: site.crates },
+  { label: 'crates.io', value: 'v1.5.0', href: site.crates },
   { label: 'docs.rs', value: 'passing', href: site.docs },
   { label: 'LICENSE', value: 'MIT', href: site.license },
   { label: 'X', value: '@fframes_rust', href: site.x },
@@ -42,7 +43,7 @@ export const releaseVideo = {
   height: 720,
   href: `${site.repo}/tree/main/examples/fframes-intro`,
   lead: '128 秒的发布视频，用氛围式编程写就花了 48 分钟，渲染花了 36 秒。',
-  tail: '它是一个 fframes 项目：',
+  tail: '它本身也是一个 fframes 项目：',
   name: 'examples/fframes-intro',
 } as const;
 
@@ -53,42 +54,37 @@ export const skillDocs = [
   { label: '声音', href: `${site.repo}/blob/main/skills/fframes-video/references/audio.md` },
 ] as const;
 
-export const readers = {
-  intro: '编程 agent 无法观看视频，也听不到音轨。每个项目都自带一条命令行，把视频变成 agent 能读的东西：PNG、文本和数字。',
-  agent: {
-    heading: '你的 agent',
-    items: [
-      {
-        title: '不渲染像素也能逐帧检查',
-        body: 'inspect 会报告缺失的字体或图片、被画布裁切的文字、无效的 SVG 以及 panic，每一条都带着它的时间和场景。',
-      },
-      {
-        title: '查看动效',
-        body: 'strip 把等间距的帧平铺成一张联络表，onion 混合多帧来展示运动的路径与缓动，frame 写出全尺寸 PNG。',
-      },
-      {
-        title: '测量声音',
-        body: 'audio analyze 按场景报告响度（LUFS）、真实峰值、削波和静音。',
-      },
-    ],
-  },
-  human: {
-    heading: '你',
-    items: [
-      {
-        title: '带声音实时观看',
-        body: 'preview 打开一个 GPU 窗口，可以播放、暂停、拖动定位并逐帧步进。',
-      },
-      {
-        title: '在浏览器里拖着预览',
-        body: '编辑器把视频编译为 WebAssembly 运行，并带一条时间轴。',
-      },
-      {
-        title: '交付',
-        body: 'render 写出最终文件；render --draft 以一半分辨率编码单个场景，约一秒完成。',
-      },
-    ],
-  },
+export const nativePreview = {
+  image: '/native-preview.webp',
+  href: `${site.repo}/tree/main/fframes-native-player`,
+  lead: '不是另一个播放器，而是你和 agent 共用的时间线。原生窗口里播放、暂停、逐帧检查，看到问题就直接在画面上圈出来。',
+  features: [
+    {
+      key: '右键',
+      title: '在画面上写评论，也画标记',
+      body: '右键暂停并开始输入，按住右键拖出手绘；Shift 加拖动画矩形。提交时连同帧号、场景和像素坐标一起送出。',
+    },
+    {
+      key: ', .',
+      title: '逐帧步进，不靠感觉定位',
+      body: '方括号在场景之间跳转，逗号与句点一帧一帧走，Space 播放或暂停。点击场景标记会停在它的第一帧。',
+    },
+    {
+      key: 'Shift T',
+      title: '胶片条会占用多出来的空间',
+      body: '时间轴在横屏与方形视频下方，在竖屏视频左侧。拖动上边缘调整胶片条与波形的高度，双击恢复自动尺寸。',
+    },
+    {
+      key: 'Copy all',
+      title: '整段审阅直接交给 agent',
+      body: '每条评论都会打印成一行 JSON，包含注释、帧、场景与标注图片路径。Copy all 按提交顺序复制全部内容。',
+    },
+  ],
+  facts: [
+    { value: '5s', label: '评论在标注帧前后五秒内淡入淡出' },
+    { value: '4', label: '预览缓冲区同时保留的场景树数量' },
+    { value: '1 行', label: '每次提交写给 agent 的 JSON' },
+  ],
 } as const;
 
 export type CommandSpan = 'full' | 'half';
@@ -138,27 +134,33 @@ export const commands: readonly CommandEntry[] = [
   },
   {
     command: 'onion "<scene>@0..<scene>@1s" -n 6',
-    output: 'onion.png，混合后的运动',
+    output: 'onion.png，混合后的运动路径',
     span: 'half',
     tint: 'raised',
   },
   {
-    command: 'snapshot',
-    output: '与已批准 PNG 的对比，.diff.png 标出变化之处',
+    command: 'svg <scene>@2s',
+    output: 'frame.svg，文字排版与样式解析后的 SVG',
     span: 'half',
     tint: 'surface',
   },
-  { command: 'preview', output: '实时窗口，给人类看', span: 'half', tint: 'surface' },
+  {
+    command: 'preview [--json]',
+    output: '原生 GPU 窗口；--json 把每条审阅评论写成一行 JSON',
+    span: 'half',
+    tint: 'surface',
+  },
   { command: 'render [--draft]', output: '视频，或者它的一部分', span: 'half', tint: 'surface' },
 ];
 
 export const commandNotes = [
   '每条命令都在项目内以 cargo run --release -- <command> 运行。',
   '<scene> 是你的视频中某个场景结构体的名字。时间可以写作 120（帧）、3.2s、50%、<scene>@1.2s，以及 <scene>@0..<scene>@1s 这样的范围。加上 --json 可得到可解析的输出。',
+  'preview 的评论会进入 stdout，也可以用 Copy all 一次取走；未发送的草稿不会进入导出。',
 ] as const;
 
 export const stats = [
-  { figure: '10×', label: 'Skia GPU 后端相对内置 CPU 后端的渲染加速' },
+  { figure: '30×', label: '相对 remotion 的渲染速度，官方给出的下限' },
   { figure: '36s', label: '渲染 128 秒发布视频的耗时' },
   { figure: '48min', label: '用氛围式编程写完同一条视频的耗时' },
   { figure: '~1s', label: 'render --draft 编码单个场景的耗时' },
@@ -166,8 +168,10 @@ export const stats = [
 
 export const reasons = [
   {
-    title: 'GPU 负责绘制',
-    body: ['Skia 后端在 Metal（macOS）或 Vulkan（Linux、Windows）上渲染，比内置的 CPU 后端快约 10 倍。'],
+    title: 'GPU 直接绘制每一帧',
+    body: [
+      'Skia 后端在 Metal（macOS）或 Vulkan（Linux、Windows）上渲染，SVG 不必先翻译成另一套图形 API。',
+    ],
   },
   {
     title: '静态标记被缓存',
@@ -185,11 +189,10 @@ export const reasons = [
 
 export const exampleCategories = [
   { id: 'all', label: '全部' },
-  { id: 'showcase', label: '发布与品牌' },
-  { id: 'motion', label: '动效与图形' },
-  { id: 'shaders', label: '着色器' },
-  { id: 'audio', label: '音频可视化' },
-  { id: 'tools', label: '入门与工具' },
+  { id: 'films', label: '影片与发布' },
+  { id: 'shaders', label: '着色器与 3D' },
+  { id: 'audio', label: '音频与视频' },
+  { id: 'animation', label: '动画与渲染' },
 ] as const;
 
 export type ExampleCategory = (typeof exampleCategories)[number]['id'];
@@ -199,70 +202,148 @@ export interface ExampleEntry {
   name: string;
   group: ExampleGroup;
   body: string;
-  /** The launch video carries the poster, so the grid is not fifteen flat cards. */
-  poster?: string;
+  poster: string;
+  /** Portrait posters are contained instead of cropped, so the frame stays readable. */
+  portrait?: boolean;
+  featured?: boolean;
 }
 
 export const examples: readonly ExampleEntry[] = [
   {
     name: 'fframes-intro',
-    group: 'showcase',
-    body: '那段 128 秒的发布视频，所有内容都对齐它音轨的节拍网格。',
-    poster: releaseVideo.poster,
+    group: 'films',
+    body: '128 秒的发布视频，动画与配乐的节拍同步。',
+    poster: '/examples/fframes-intro.jpg',
+    featured: true,
   },
   {
     name: 'signal-lab',
-    group: 'motion',
-    body: '一段 24 秒的运动研究：产品 UI、数据叙事与技术讲解。',
+    group: 'films',
+    body: '24 秒的运动研究：动态产品界面、图表与一段技术讲解。',
+    poster: '/examples/signal-lab.jpg',
   },
   {
-    name: 'motion-graphics',
-    group: 'motion',
-    body: '弹簧“突入”运动，以及会适配文本框宽度的等宽字体文字。',
+    name: 'made-of-motion',
+    group: 'films',
+    body: '20 秒的参考影片改编，融合像素画、透视轮播、热成像着色器与矢量水墨。',
+    poster: '/examples/made-of-motion.jpg',
+  },
+  {
+    name: 'beta',
+    group: 'films',
+    body: 'beta 发布视频，由多个场景组合而成。',
+    poster: '/examples/beta.jpg',
+  },
+  {
+    name: 'marketing',
+    group: 'films',
+    body: '2021 年的发布视频，带音频可视化。',
+    poster: '/examples/marketing.jpg',
   },
   {
     name: 'shaders',
     group: 'shaders',
-    body: '与 SVG 组合的 GPU 着色器图层：一个 SkSL 背景，和一个被裁剪进卡片的 Shadertoy 光线步进器。',
+    body: 'SVG 把 Shadertoy 光线步进器裁成卡片，叠在 SkSL 背景上。',
+    poster: '/examples/shaders.jpg',
+  },
+  {
+    name: 'shader-mode',
+    group: 'shaders',
+    body: '31 秒着色器宣传片：18 个 GPU 程序、移动面板墙与原生预览录屏。',
+    poster: '/examples/shader-mode.jpg',
   },
   {
     name: 'neon-triangle',
     group: 'shaders',
-    body: '一段极简着色器短片，便于观察色带和运动伪影。',
+    body: '极简着色器短片，专门让色带和运动伪影容易暴露。',
+    poster: '/examples/neon-triangle.jpg',
   },
-  { name: 'hello-world', group: 'tools', body: '一个简单的“hello world”视频。' },
   {
-    name: 'beta',
-    group: 'showcase',
-    body: '一个复杂的多场景示例，也就是我们的 beta 发布视频。',
+    name: 'arm',
+    group: 'shaders',
+    body: '37 秒 GPU 渲染 3D 短片：一个机器人拼出 fframes，掉下一个字母，又把它捡起来。',
+    poster: '/examples/arm.jpg',
   },
-  { name: 'marketing', group: 'showcase', body: '我们的营销视频。' },
+  {
+    name: 'svg-in-3d',
+    group: 'shaders',
+    body: '旋转的 3D 显示器展示带立方体与 SVG 标志的界面，四个图层始终留在 GPU 上。',
+    poster: '/examples/svg-in-3d.jpg',
+  },
+  {
+    name: 'captions',
+    group: 'audio',
+    body: '用 Captions 模块做字幕预设与自定义单词高亮。',
+    poster: '/examples/captions.png',
+  },
   {
     name: 'audio-announce',
     group: 'audio',
-    body: '一个自动化工作流，生成带自动字幕的音频可视化。',
+    body: '动态声波与自动字幕。',
+    poster: '/examples/audio-announce.jpg',
   },
-  { name: 'podcast', group: 'audio', body: '一期播客占位视频的音频可视化。' },
+  {
+    name: 'podcast',
+    group: 'audio',
+    body: '一段播客占位视频的音频可视化。',
+    poster: '/examples/podcast.jpg',
+  },
   {
     name: 'teej-podcast',
     group: 'audio',
-    body: 'teej 的播客，带视频和章节可视化。',
+    body: '双人播客，带视频与章节标记。',
+    poster: '/examples/teej-podcast.jpg',
   },
-  { name: 'tiktok', group: 'motion', body: '一个类 TikTok 的竖屏视频。' },
+  {
+    name: 'anamorphic-video',
+    group: 'audio',
+    body: '以非方形像素的预期显示尺寸解码视频。',
+    poster: '/examples/anamorphic-video.png',
+  },
+  {
+    name: 'hello-world',
+    group: 'animation',
+    body: '最小视频，适合想读代码的人从这里开始。',
+    poster: '/examples/hello-world.jpg',
+  },
+  {
+    name: 'tiktok',
+    group: 'animation',
+    body: '带音频可视化的竖屏视频。',
+    poster: '/examples/tiktok.jpg',
+    portrait: true,
+  },
+  {
+    name: 'lottie',
+    group: 'animation',
+    body: '18 秒竖屏视频，包含 Lottie 动画与用 Rust 合成的音乐。',
+    poster: '/examples/lottie.jpg',
+    portrait: true,
+  },
   {
     name: 'conference-splash-screen',
-    group: 'tools',
-    body: '每个会议演讲一张启动屏，批量渲染。',
+    group: 'animation',
+    body: '每场会议演讲一张启动屏，批量渲染。',
+    poster: '/examples/conference-splash-screen.jpg',
   },
   {
     name: 'low-poly-art',
-    group: 'shaders',
-    body: '渲染器压力测试：大量多边形的动物图形。',
+    group: 'animation',
+    body: '数千个多边形构成的动物插画，对渲染器做压力测试。',
+    poster: '/examples/low-poly-art.jpg',
+  },
+  {
+    name: 'ripple',
+    group: 'animation',
+    body: '两条锦鲤绕池游动，花瓣揭开贝塞尔手柄，也把颜色带回来。',
+    poster: '/examples/ripple.png',
+    portrait: true,
   },
   {
     name: 'pixel-memory',
-    group: 'tools',
-    body: '我狗狗的纪念视频生成器，完全随机。',
+    group: 'animation',
+    body: '狗狗纪念视频生成器，完全随机。',
+    poster: '/examples/pixel-memory.jpg',
   },
 ];
 
@@ -273,8 +354,10 @@ export const generatorFlags = [
   { flag: '--format', value: 'landscape / portrait / square / uhd', body: '画幅' },
   { flag: '--fps', value: '整数', body: '帧率' },
   { flag: '--title', value: '字符串', body: '写入项目标题' },
-  { flag: '--backend', value: 'skia / cpu', body: 'cpu 会跳过 Skia，没有预览窗口，渲染更慢' },
-  { flag: '--git', value: 'https://github.com/dmtrKovalenko/fframes', body: '跟踪 main 分支安装' },
+  { flag: '--backend', value: 'cpu / skia-metal / skia-vulkan', body: 'cpu 跳过 Skia，也没有预览窗口' },
+  { flag: '--dir', value: '路径', body: '项目输出目录' },
+  { flag: '--git', value: '开关', body: '依赖 main 分支，而不是 crates.io 版本' },
+  { flag: '--yes', value: '开关', body: '其余选项使用默认值，不再询问' },
 ] as const;
 
 export const installBlocks = {
@@ -287,9 +370,9 @@ export const installBlocks = {
   windows: [
     'winget install LLVM.LLVM',
     '# 把 ffmpeg 构建解压到某处，然后让构建指向它：',
-    '$env:FFMPEG_DIR = "C:\\ffmpeg-n9.0-latest-win64-gpl-shared-9.0"',
+    '$env:FFMPEG_DIR = "C:\\ffmpeg-n9.0.2-39-g7adfbe40dc-win64-gpl-shared-9.0"',
     '$env:LIBCLANG_PATH = "C:\\Program Files\\LLVM\\bin"',
-    '# ffmpeg 的 DLL 在构建时和运行时都必须可被找到',
+    '# ffmpeg 的 DLL 在构建时（过程宏会加载它们）与运行时都必须可被找到',
     '$env:PATH = "$env:FFMPEG_DIR\\bin;$env:PATH"',
   ],
   codecs: [

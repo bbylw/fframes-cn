@@ -18,7 +18,7 @@ const { code, lang, copy = true, wrap = true, class: className = '' } = Astro.pr
 
 <div
   class:list={[
-    'relative overflow-hidden rounded-panel border border-white/10 bg-code',
+    'relative overflow-hidden rounded-panel border border-white/10 bg-code code-block',
     'shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]',
     className,
   ]}
@@ -31,7 +31,7 @@ const { code, lang, copy = true, wrap = true, class: className = '' } = Astro.pr
       </div>
     )
   }
-  <div class="overflow-x-auto px-4 py-3.5 pr-14">
+  <div class="code-scroll overflow-x-auto px-4 py-3.5 pr-14">
     <Code code={code} lang={lang} theme="github-dark-default" wrap={wrap} />
   </div>
 </div>

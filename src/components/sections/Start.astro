@@ -7,7 +7,7 @@ import { generatorFlags } from '../../data/site';
 
 <Section id="start">
   <div class="grid gap-10 md:grid-cols-12 md:gap-12">
-    <div class="min-w-0 md:col-span-5">
+    <div class="min-w-0 md:col-span-4">
       <SectionHead
         title="不用 agent 也行"
         lead="装上生成器，三条命令就能拿到一个可以预览和渲染的项目。"
@@ -17,10 +17,13 @@ import { generatorFlags } from '../../data/site';
           库，在性能较好的机器上不到一分钟。其他目标与特性组合则需从源码编译，最多约
           20 分钟。后续构建只需数秒。
         </p>
+        <p class="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-ink-2">
+          生成后先运行 preview：时间轴、胶片条和审阅评论都在这个原生窗口里。
+        </p>
       </SectionHead>
     </div>
 
-    <div class="reveal min-w-0 md:col-span-7" style="--d: 6%">
+    <div class="reveal min-w-0 md:col-span-8" style="--d: 6%">
       <Prompt
         lines={[
           'cargo install --locked cargo-fframes',
@@ -32,7 +35,7 @@ import { generatorFlags } from '../../data/site';
   </div>
 
   <dl
-    class="reveal mt-10 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-3"
+    class="reveal mt-10 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4"
     style="--d: 9%"
   >
     {

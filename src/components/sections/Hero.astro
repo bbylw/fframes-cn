@@ -1,12 +1,27 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { releaseFacts, releaseVideo, site } from '../../data/site';
+
+const version = releaseFacts[0].value;
 ---
 
-<section id="top" class="pt-16 pb-4 md:pt-24">
+<section id="top" class="pt-14 pb-4 md:pt-20">
   <div class="wrap">
+    <div
+      class="rise flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11.5px] tracking-[0.14em] text-ink-3 uppercase"
+      style="--t: 20ms"
+    >
+      <span class="inline-flex items-center gap-2">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        {version}
+      </span>
+      <span class="h-3 w-px bg-line" aria-hidden="true"></span>
+      <span>Native preview</span>
+      <span class="h-3 w-px bg-line" aria-hidden="true"></span>
+      <span>Rust · SVG · GPU</span>
+    </div>
+
     <h1
-      class="rise-y max-w-[15ch] text-[clamp(2.4rem,7.2vw,5.25rem)] leading-[1.06] tracking-[-0.032em]"
+      class="rise-y mt-6 max-w-[15ch] text-[clamp(2.4rem,7.2vw,5.25rem)] leading-[1.06] tracking-[-0.032em]"
       style="--t: 60ms"
     >
       <span class="block">真正<span class="sweep text-accent-ink">够快</span>的视频</span>
@@ -17,7 +32,8 @@ import { releaseFacts, releaseVideo, site } from '../../data/site';
       <span class="rule mt-2.5 hidden shrink-0 sm:block" aria-hidden="true"></span>
       <p class="text-[17px] leading-relaxed text-ink-2 md:text-[19px]">
         <span class="block">用 Rust 写每一帧，用 SVG 描述画面，</span>
-        <span class="block">Skia 与 ffmpeg 在 GPU 上完成渲染。</span>
+        <span class="block">Skia 与 ffmpeg 在 GPU 上完成渲染，</span>
+        <span class="block">再用原生窗口逐帧审阅。</span>
       </p>
     </div>
 
@@ -32,10 +48,9 @@ import { releaseFacts, releaseVideo, site } from '../../data/site';
         href={site.repo}
         target="_blank"
         rel="noreferrer noopener"
-        class="inline-flex h-12 items-center gap-2 rounded-full border border-control-line px-6 text-[16px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-ghost active:translate-y-[1px]"
+        class="inline-flex h-12 items-center rounded-full border border-control-line px-6 text-[16px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-ghost active:translate-y-[1px]"
       >
-        GitHub 仓库
-        <Icon name="ph:arrow-up-right" class="h-4 w-4" aria-hidden="true" />
+        GitHub
       </a>
     </div>
 
@@ -48,7 +63,7 @@ import { releaseFacts, releaseVideo, site } from '../../data/site';
       >
         <img
           src={releaseVideo.poster}
-          alt="fframes 发布视频的一帧，128 秒的发布视频全部由 fframes 渲染"
+          alt="fframes 发布视频的一帧，标题是 Built for the agentic loop"
           width={releaseVideo.width}
           height={releaseVideo.height}
           class="block aspect-video w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.012]"
@@ -58,11 +73,7 @@ import { releaseFacts, releaseVideo, site } from '../../data/site';
         />
       </a>
       <figcaption class="mt-3.5 flex items-start gap-3 pl-3 text-[15px] leading-relaxed text-ink-2">
-        <Icon
-          name="ph:arrow-bend-down-left"
-          class="mt-1 h-8 w-8 shrink-0 text-accent-ink"
-          aria-hidden="true"
-        />
+        <span class="mt-2 h-px w-7 shrink-0 bg-accent" aria-hidden="true"></span>
         <span>
           {releaseVideo.lead}
           {releaseVideo.tail}

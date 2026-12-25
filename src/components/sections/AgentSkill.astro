@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Prompt from '../Prompt.astro';
 import Section from '../Section.astro';
 import SectionHead from '../SectionHead.astro';
@@ -40,6 +39,12 @@ import { skillDocs } from '../../data/site';
             项目目录、渲染好的视频，以及一份它自己跑过的检查结果。
           </dd>
         </div>
+        <div>
+          <dt class="font-mono text-[12.5px] tracking-[0.05em] text-ink-3">审阅</dt>
+          <dd class="mt-1.5 text-[15px] leading-relaxed text-ink-2">
+            你在原生窗口里留下的评论与标记，会以 JSON 和标注图片的形式回到 agent。
+          </dd>
+        </div>
       </dl>
 
       <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5">
@@ -50,10 +55,9 @@ import { skillDocs } from '../../data/site';
                 href={doc.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                class="link inline-flex items-center gap-1 text-[15px]"
+                class="link text-[15px]"
               >
                 {doc.label}
-                <Icon name="ph:arrow-up-right" class="h-3 w-3 opacity-60" aria-hidden="true" />
               </a>
             </li>
           ))

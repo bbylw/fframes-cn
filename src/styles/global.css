@@ -498,3 +498,59 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Long code samples scroll horizontally on phones. The fade and thin
+   scrollbar make that affordance visible instead of looking clipped. */
+.code-block .code-scroll,
+.code-block pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.32) transparent;
+}
+
+.code-block .code-scroll::-webkit-scrollbar,
+.code-block pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.code-block .code-scroll::-webkit-scrollbar-track,
+.code-block pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block .code-scroll::-webkit-scrollbar-thumb,
+.code-block pre::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.26);
+}
+
+@media (max-width: 639px) {
+  .code-block::after,
+  .prompt-block::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2.25rem;
+    pointer-events: none;
+    background: linear-gradient(to left, var(--code), transparent);
+  }
+}
+
+.prompt-block pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.32) transparent;
+}
+
+.prompt-block pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.prompt-block pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.prompt-block pre::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.26);
+}

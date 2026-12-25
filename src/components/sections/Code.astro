@@ -9,6 +9,14 @@ const code = `impl Video for HelloWorldVideo<'_> {
     const WIDTH: usize = 1920;
     const HEIGHT: usize = 1080;
 
+    fn duration(&self) -> fframes::Duration<'_> {
+        fframes::Duration::Seconds(30.)
+    }
+
+    fn audio(&self) -> AudioMap<'_> {
+        AudioMap::none()
+    }
+
     fn render_frame(&self, frame: Frame, ctx: &FFramesContext) -> fframes::Svgr<'_> {
         fframes::svgr!(
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"
@@ -21,7 +29,7 @@ const code = `impl Video for HelloWorldVideo<'_> {
                         at 6.0 => 10.0, animate Transform::translate(750, -400) => Transform::translate(1310, 480), Easing::Linear,
                     ))}
                 />
-                <text x="100" y="440" font-family="JetBrains Mono" font-size="74" fill="#3b5563">
+                <text x="100" y="440" font-family="JetBrains Mono" font-size="74" font-weight="500" fill="#3b5563">
                     {format!("This frame index: {}, second: {:.2}", frame.index, frame.seconds())}
                 </text>
             </svg>

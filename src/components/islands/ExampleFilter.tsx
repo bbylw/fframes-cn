@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr';
 import {
   exampleCategories,
   exampleRepoBase,
@@ -10,47 +9,71 @@ import {
   type ExampleGroup,
 } from '../../data/site';
 
-function cardTone(group: ExampleGroup) {
-  if (group === 'shaders') return 'bg-accent-soft';
-  if (group === 'showcase') return 'bg-surface-2';
-  return 'bg-surface';
+const groupLabels: Record<ExampleGroup, string> = {
+  films: '影片与发布',
+  shaders: '着色器与 3D',
+  audio: '音频与视频',
+  animation: '动画与渲染',
+};
+
+function Poster({ example, featured = false }: { example: ExampleEntry; featured?: boolean }) {
+  return (
+    <span
+      className={`relative block overflow-hidden border-line bg-code ${
+        featured ? 'border-b lg:border-r lg:border-b-0' : 'border-b'
+      }`}
+    >
+      <img
+        src={example.poster}
+        alt={`${example.name} 的预览画面`}
+        width={640}
+        height={400}
+        loading="lazy"
+        decoding="async"
+        className={`block w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] ${
+          example.portrait ? 'aspect-[16/10] object-contain p-5' : 'aspect-[16/10] object-cover'
+        } ${featured ? 'lg:h-full lg:min-h-[360px] lg:aspect-auto' : ''}`}
+      />
+      <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.06em] text-white/75 backdrop-blur-sm">
+        {groupLabels[example.group]}
+      </span>
+    </span>
+  );
 }
 
-/** The launch video gets the whole first row, poster on the left. */
 function FeaturedCard({ example }: { example: ExampleEntry }) {
   return (
     <a
       href={`${exampleRepoBase}/${example.name}`}
       target="_blank"
       rel="noreferrer noopener"
-      className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface-2 transition-[border-color] duration-200 ease-out hover:border-accent-line lg:flex-row"
+      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface-2 transition-[border-color] duration-200 ease-out hover:border-accent-line lg:flex-row"
     >
-      {example.poster ? (
-        <img
-          src={example.poster}
-          alt=""
-          width={1280}
-          height={720}
-          loading="lazy"
-          decoding="async"
-          className="block aspect-[2/1] w-full object-cover lg:aspect-auto lg:w-1/2 lg:shrink-0"
-        />
-      ) : null}
-      <span className="flex flex-1 flex-col gap-3 p-5 md:p-6">
-        <span className="flex items-center justify-between gap-2">
-          <code className="font-mono text-[15px] text-ink">{example.name}</code>
-            <ArrowSquareOutIcon
-              size={16}
-              className="shrink-0 text-ink-3 transition-colors duration-150 group-hover:text-accent-ink"
-              aria-hidden="true"
-            />
+      <div className="min-w-0 lg:w-[62%] lg:shrink-0">
+        <Poster example={example} featured />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
+        <span className="font-mono text-[11px] tracking-[0.12em] text-accent-ink uppercase">
+          发布片 · 128 秒
         </span>
-        <span className="max-w-[46ch] text-[15px] leading-relaxed text-ink-2">{example.body}</span>
-        <span className="mt-auto flex flex-col gap-1.5 pt-4">
-          <span className="font-mono text-[12.5px] text-ink-2">just run {example.name}</span>
-          <span className="font-mono text-[12.5px] text-ink-2">just render {example.name}</span>
+        <div>
+          <code className="font-mono text-[19px] tracking-[-0.01em] text-ink">{example.name}</code>
+          <p className="mt-2 max-w-[38ch] text-[15px] leading-relaxed text-ink-2">{example.body}</p>
+        </div>
+        <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-line pt-4">
+          <div>
+            <dt className="font-mono text-[11px] text-ink-3">写它</dt>
+            <dd className="mt-1 font-mono text-[15px] text-ink">48 min</dd>
+          </div>
+          <div>
+            <dt className="font-mono text-[11px] text-ink-3">渲染</dt>
+            <dd className="mt-1 font-mono text-[15px] text-ink">36 s</dd>
+          </div>
+        </dl>
+        <span className="text-[14.5px] font-medium text-ink transition-colors duration-150 group-hover:text-accent-ink">
+          浏览这个项目
         </span>
-      </span>
+      </div>
     </a>
   );
 }
@@ -59,8 +82,8 @@ export default function ExampleFilter() {
   const [active, setActive] = useState<ExampleCategory>('all');
   const reduce = useReducedMotion();
   const visible = active === 'all' ? examples : examples.filter((item) => item.group === active);
-  const featured = visible.find((item) => item.poster);
-  const rest = visible.filter((item) => !item.poster);
+  const featured = active === 'all' ? visible.find((item) => item.featured) : undefined;
+  const rest = visible.filter((item) => item.name !== featured?.name);
 
   return (
     <div className="mt-10">
@@ -123,25 +146,25 @@ export default function ExampleFilter() {
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: reduce === true ? 0 : 0.32,
-              delay: reduce === true ? 0 : Math.min(index, 6) * 0.03,
+              delay: reduce === true ? 0 : Math.min(index, 6) * 0.025,
               ease: [0.16, 1, 0.3, 1],
             }}
+            className="min-w-0"
           >
             <a
               href={`${exampleRepoBase}/${example.name}`}
               target="_blank"
               rel="noreferrer noopener"
-              className={`group flex h-full flex-col gap-2 rounded-card border border-line p-4 transition-[border-color] duration-200 ease-out hover:border-accent-line ${cardTone(example.group)}`}
+              className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[border-color] duration-200 ease-out hover:border-accent-line"
             >
-              <span className="flex items-center justify-between gap-2">
-                <code className="font-mono text-[13.5px] text-ink">{example.name}</code>
-                <ArrowSquareOutIcon
-                  size={15}
-                  className="shrink-0 text-ink-3 transition-colors duration-150 group-hover:text-accent-ink"
-                  aria-hidden="true"
-                />
+              <Poster example={example} />
+              <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
+                <code className="truncate font-mono text-[14px] text-ink">{example.name}</code>
+                <span className="text-[14px] leading-relaxed text-ink-2">{example.body}</span>
+                <span className="mt-auto pt-3 font-mono text-[11px] text-ink-3 transition-colors duration-150 group-hover:text-accent-ink">
+                  just preview {example.name}
+                </span>
               </span>
-              <span className="text-[14px] leading-relaxed text-ink-2">{example.body}</span>
             </a>
           </motion.li>
         ))}
